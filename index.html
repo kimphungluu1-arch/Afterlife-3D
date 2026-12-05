@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Life Honored: 3D Memorial Studio</title>
+<style>
+:root{--bg:#efeae0;--pn:rgba(255,252,246,.94);--tx:#2c2a26;--mu:#7a756b;--ac:#6f8460;--bd:#d9d3c5;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--pn:rgba(28,30,34,.94);--tx:#ece8df;--mu:#a29c90;--ac:#a9bb98;--bd:#3a3d42;--on:#15171a}}
+:root[data-theme="dark"]{--bg:#15171a;--pn:rgba(28,30,34,.94);--tx:#ece8df;--mu:#a29c90;--ac:#a9bb98;--bd:#3a3d42;--on:#15171a}
+html,body{height:100%;margin:0}body{background:var(--bg);color:var(--tx);font:14px/1.45 Georgia,'Times New Roman',serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#side{position:fixed;top:0;right:0;bottom:0;width:340px;max-width:88vw;background:var(--pn);border-left:1px solid var(--bd);overflow-y:auto;padding:14px 14px 40px;transition:transform .35s;backdrop-filter:blur(8px);z-index:5;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+#side.hide{transform:translateX(100%)}
+h1{font-size:18px;margin:0 0 2px;font-weight:600}.sub{color:var(--mu);font-size:12px;margin-bottom:10px}
+h2{font:600 11px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:16px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button,input,textarea{font:inherit;color:var(--tx)}
+.chip,.btn{border:1px solid var(--bd);background:transparent;border-radius:999px;padding:5px 11px;cursor:pointer;font-size:12.5px;transition:.2s}
+.chip.on,.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.chip:hover,.btn:hover{border-color:var(--ac)}
+input[type=text],textarea{width:100%;box-sizing:border-box;background:transparent;border:1px solid var(--bd);border-radius:8px;padding:7px 9px;margin-bottom:6px}
+textarea{resize:vertical;min-height:54px}input[type=range]{width:100%;accent-color:var(--ac)}
+.bar{height:8px;border-radius:5px;background:var(--bd);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .6s}
+.q{display:flex;gap:8px;align-items:center;color:var(--mu);font-size:13px;padding:2px 0}.q.d{color:var(--tx)}.q b{width:16px;height:16px;border:1px solid var(--bd);border-radius:50%;display:inline-grid;place-items:center;font-size:10px}.q.d b{background:var(--ac);color:var(--on);border-color:var(--ac)}
+#tog{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--bd);background:var(--pn);cursor:pointer;font-size:18px}
+#views{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;flex-wrap:wrap;z-index:4;max-width:calc(100% - 24px)}
+#views .chip{background:var(--pn)}
+#hint{position:fixed;left:14px;top:calc(12px + env(safe-area-inset-top,0px));color:var(--mu);font-size:12px;z-index:4;max-width:60vw;text-shadow:0 0 6px var(--bg)}
+#say{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,20,24,.82);color:#f3efe4;border-radius:12px;padding:10px 18px;z-index:4;display:none;max-width:56vw;text-align:center;font:italic 15px/1.4 Georgia,serif}
+#cap{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--pn);border:1px solid var(--bd);border-radius:999px;padding:7px 16px;z-index:4;font-style:italic;display:none;max-width:70vw;text-align:center;font-size:13px}
+.sheet{border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin-top:6px}.sheet .hd{background:var(--ac);color:var(--on);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px}.sheet .hd b{font-size:16px;font-weight:600}
+.sheet table{width:100%;border-collapse:collapse;font-size:13px}.sheet td{padding:7px 14px;border-top:1px solid var(--bd);vertical-align:top}.sheet td:first-child{color:var(--mu);width:36%}.sheet .sec td{background:rgba(127,127,127,.09);font:600 10.5px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+.sheet .ft a{color:var(--ac)}.sheet .ft{display:flex;flex-direction:column;text-align:center;gap:8px;align-items:center;padding:12px 14px;border-top:1px solid var(--bd);font-size:12px;color:var(--mu)}#qr{flex:none}#card #qr img,#card #qr canvas{width:96px;height:96px;display:block;border-radius:6px}
+.play{width:44px;height:44px;border-radius:50%;padding:0;display:inline-grid;place-items:center;font-size:20px}.tri{width:0;height:0;border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}.pri .tri{width:12px;height:16px;border:0;border-left:4px solid currentColor;border-right:4px solid currentColor;margin:0}
+h1 em{color:var(--ac)}.pk{border:1px solid var(--bd);border-radius:12px;padding:9px 11px;margin-bottom:7px;cursor:pointer;transition:.2s}.pk.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.pk small{color:var(--ac);font:600 10px system-ui}.pk .pp{font-size:16px;color:var(--ac)}.pk ul{margin:4px 0 0;padding-left:16px;font-size:12px;color:var(--mu)}
+#pad{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:none;grid-template-columns:repeat(3,44px);gap:6px;z-index:4}#pad button{height:44px;border-radius:12px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font-size:16px;touch-action:none}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:10;padding:14px}
+#modal.show{display:grid}#card{background:var(--bg);max-width:560px;width:100%;max-height:90vh;overflow:auto;border-radius:14px;padding:18px;border:1px solid var(--bd)}
+#card img{width:100%;border-radius:8px}#card pre,#card textarea{font:11px/1.4 ui-monospace,monospace;white-space:pre-wrap}
+#fb{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:30px;z-index:20;background:var(--bg)}
+.note{font-size:12.5px;color:var(--mu);border-left:2px solid var(--bd);padding-left:8px;margin:4px 0}
+</style></head><body>
+<div id="fb"><div><h1>3D view unavailable</h1><p>This experience needs WebGL and the Three.js library from a CDN. Please try a current browser and check your connection.</p></div></div>
+<div id="hint">Drag to orbit · Scroll or pinch to zoom · Right-drag to pan</div>
+<button id="tog" aria-label="Toggle panel">☰</button>
+<div id="views"></div><div id="pad"></div><div id="cap"></div><div id="say"></div>
+<div id="side">
+<h1>Honoring Your Wishes. <em>Preserving</em> Family Love.</h1><div class="sub">A Life Honored · 3D Memorial Studio. Design a dignified, personalized farewell space. Every core rite is preserved in every style.</div>
+<button class="btn pri" id="wz" style="margin-top:4px">Start the Design Guide</button>
+<h2>Packages</h2><div id="pk"></div><div class="sub">Itemized prices, locked for 24 months. No hidden costs. Optional instalments from 187,500 VND / month. Concept simulation only.</div>
+<h2>Curator progress</h2><div class="bar"><i id="prog"></i></div><div id="quests" style="margin-top:6px"></div>
+<h2>Personalization balance</h2><div class="bar"><i id="pers"></i></div><div class="sub" id="tier" style="margin-top:4px"></div>
+<h2>Style</h2><div class="chips" id="c-theme"></div>
+<h2>Color palette</h2><div class="chips" id="c-pal"></div>
+<h2>Lighting mood</h2><div class="chips" id="c-mood"></div>
+<h2>Central vessel</h2><div class="chips" id="c-ves"></div>
+<h2>Floral arrangements: <span id="fl">2</span></h2><input type="range" id="flr" min="0" max="4" value="2">
+<div class="chips" id="c-ft" style="margin-top:8px"></div><div class="chips" id="c-fc" style="margin-top:6px"></div>
+<h2>Seating rows: <span id="sl">2</span></h2><input type="range" id="sr" min="0" max="5" value="2">
+<h2>Passion & identity props</h2><div class="chips" id="c-prop"></div>
+<h2>Memory plaque</h2>
+<input type="text" id="nm" placeholder="Honoree name" maxlength="40">
+<input type="text" id="ms" placeholder="Key life message or core value" maxlength="70">
+<textarea id="st" placeholder="A short tribute story…" maxlength="260"></textarea>
+<h2>Keepsakes & Farewell Vault</h2>
+<div class="chips"><button class="chip" id="kp">Keepsake table</button></div><div class="chips" id="c-kp" style="margin-top:8px"></div>
+<div style="margin-top:8px"><input type="text" id="gn" placeholder="Leave a farewell note or personal wish" maxlength="120"><button class="btn" id="ga">Add to guestbook</button></div>
+<div id="gl" style="margin-top:6px"></div>
+<h2>Pre-need wishes</h2>
+<input type="text" id="rp" placeholder="Trusted person who will carry out these wishes" maxlength="60">
+<textarea id="wi" placeholder="Special wishes for your family: rites, people to invite, things to avoid…" maxlength="300"></textarea>
+<div class="chips"><button class="btn pri" id="sv">Save wishes</button><button class="btn" id="ld">Load wishes</button></div>
+<div class="sub" style="margin-top:6px">Saves your whole design as a file to keep or share with family. Photos and video are not included.</div>
+<h2>Photos & video</h2><div class="chips"><label class="btn">Add photos<input type="file" id="ph" accept="image/*" multiple hidden></label><label class="btn">Add video<input type="file" id="vd" accept="video/*" hidden></label><button class="btn" id="mc">Clear media</button></div><div class="sub">Up to 6 photos hang on the back wall and also play in the Life-Story Tribute Film on the left, together with your video. Click or tap any frame to zoom in. Files stay on your device.</div>
+<h2>Music</h2><div class="chips" id="c-trk"></div>
+<div class="chips" style="margin-top:8px;align-items:center"><button class="btn play" id="snd" aria-label="Play or pause music"><i class="tri"></i></button><button class="btn play" id="vm" aria-label="Volume down">−</button><b id="vl" style="font:600 12px system-ui;min-width:34px;text-align:center">60%</b><button class="btn play" id="vp" aria-label="Volume up">+</button><label class="btn">Play my own file<input type="file" id="mf" accept="audio/*" hidden></label></div>
+<div class="sub" id="mn">Composed live in your browser. Signature Tribute and above unlock the full curated playlist.</div>
+<h2>Share</h2><div class="chips"><button class="btn pri" id="snap">Wish Certificate & snapshot</button></div>
+</div>
+<div id="modal"><div id="card"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+// ===== Data & state =====
+const $=s=>document.querySelector(s);
+const PAL={ivory:{n:'Pure Ivory & Sage',a:0x9caf88,b:0xf3efe4,t:0xfff8ea},gold:{n:'Warm Gold & Cream',a:0xc9a24b,b:0xf5ead0,t:0xffe2a8},lav:{n:'Soft Lavender & Mist',a:0xa793c9,b:0xe9e6f2,t:0xe6dcff},navy:{n:'Deep Navy & Silver',a:0x2f4468,b:0xc7cdd6,t:0xcfdcff},terra:{n:'Terracotta & Warm Sand',a:0xc0714f,b:0xe8d5b7,t:0xffd2a8},blush:{n:'Blush Pink & Rose',a:0xe39aae,b:0xf8e8ea,t:0xffd6e0},crim:{n:'Crimson & Ivory',a:0xb3263a,b:0xf4ece4,t:0xffc4c4}};
+const THEMES=['Minimalist & Elegant','Formal & Traditional','Harmonious Compromise','Nature-Inspired / Life Celebration'],TK=[1,0,5,2]; // TK maps UI style to the internal scene variant
+const ALL=[0,1,2,3],AP=Object.keys(PAL);
+const PK=[{n:'Harmonious Starter',cost:'4,500,000',best:'Families seeking a gentle compromise between tradition and personal touch.',f:['Core traditional ritual alignment','1 Personal Memorial Corner (photo frame, keepsakes, floral accent)','Digital Farewell Vault'],th:[2],pal:['ivory'],ve:[0,2],fl:1,pp:1,se:2},
+{n:'Signature Tribute',cost:'8,000,000',best:'A complete, dignified personalized atmosphere at an accessible fixed fee.',f:['Full space & colour-theme styling (Minimalist or Traditional)','Bespoke floral arrangements','Curated background playlist','Personalized gratitude ceremony script','Digital Farewell Vault'],th:[0,1],pal:AP,ve:[0,2],fl:3,pp:3,se:4},
+{n:'Bespoke Concierge',cost:'15,000,000+',best:'White-glove storytelling and family coordination.',f:['Everything in Signature Tribute','1-on-1 dedicated planner','Life-Story Tribute Film (shown on the side wall)','Custom attire & coffin styling (all vessels)','Neutral Family Consensus Mediation'],th:ALL,pal:AP,ve:[0,1,2,3,4],fl:4,pp:5,se:5,film:1}];
+const VESSELS=['Classic Casket','Oak Casket','Marble Urn','Ceramic Urn','Pedestal Urn'];
+const PROPS=['Books & Wisdom','Music','Travel','Craft & Art','Garden'];
+const MOODS={morning:{n:'Soft Morning',sky:0xdde8ef,sun:0xfff3dc,si:1.1,amb:.75,cl:0},golden:{n:'Golden Hour',sky:0xf1d2a5,sun:0xffb766,si:1.0,amb:.55,cl:.4},evening:{n:'Candlelight Evening',sky:0x1d2233,sun:0x7a8cc4,si:.25,amb:.3,cl:1.6}};
+const S={theme:0,pal:'ivory',ves:0,fl:2,seats:2,pk:1,rp:'',wi:'',keep:['photo','flowers','gift'],fk:1,fc:'pal',props:[],kp:false,mood:'morning',nm:'',ms:'',st:'',notes:[],did:{}};
+const done=k=>{S.did[k]=1;quests()};
+// ===== Boot checks =====
+let renderer;
+try{if(typeof THREE==='undefined')throw 0;renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});}catch(e){$('#fb').style.display='grid';throw new Error('WebGL unavailable');}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,1,.1,100);
+const hemi=new THREE.HemisphereLight(0xffffff,0x8a8070,.7),sun=new THREE.DirectionalLight(0xffffff,1);
+sun.position.set(6,10,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});
+scene.add(hemi,sun);
+const cl=[-1.8,1.8].map(x=>{const l=new THREE.PointLight(0xffb060,0,9);l.position.set(x,1.6,-3);scene.add(l);return l});
+const dyn=new THREE.Group();scene.add(dyn);
+// ===== Mesh helper =====
+const M=(g,c,x=0,y=0,z=0,o={})=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:o.r??.7,metalness:o.m??0,emissive:o.e??0,emissiveIntensity:1}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(o.g||dyn).add(m);return m};
+const B=THREE.BoxGeometry,C=THREE.CylinderGeometry,SP=THREE.SphereGeometry;
+// ===== Plaque texture =====
+const cv=document.createElement('canvas');cv.width=512;cv.height=320;const tex=new THREE.CanvasTexture(cv);
+function wrap(c,t,x,y,w,lh){let l='';for(const wd of t.split(' ')){const n=l+wd+' ';if(c.measureText(n).width>w&&l){c.fillText(l,x,y);y+=lh;l=wd+' '}else l=n}c.fillText(l,x,y)}
+function plaque(){const c=cv.getContext('2d'),p=PAL[S.pal];c.fillStyle='#'+new THREE.Color(p.b).getHexString();c.fillRect(0,0,512,320);
+c.strokeStyle='#'+new THREE.Color(p.a).getHexString();c.lineWidth=6;c.strokeRect(14,14,484,292);c.fillStyle='#2c2a26';c.textAlign='center';
+c.font='bold 38px Georgia';c.fillText(S.nm||'In Loving Memory',256,80);c.font='italic 23px Georgia';wrap(c,S.ms||'A life well lived, a love remembered',256,125,430,28);
+c.font='18px Georgia';wrap(c,S.st||'Your story will appear here.',256,190,420,24);tex.needsUpdate=true}
+// ===== Scene build =====
+const FL=[0xd9d2c3,0xe8e6e1,0x5f8250,0xcfc6b8,0xd8c9a8,0xd9d2c3];
+function build(){
+dyn.children.slice().forEach(c=>{dyn.remove(c);c.geometry&&c.geometry.dispose()});
+const p=PAL[S.pal],t=TK[S.theme];
+M(new C(16,16,.2,48),FL[t],0,-.1,0,{r:.95});
+// backdrop
+if(t!==2){M(new B(14,6,.4),t===3?p.a:p.b,0,3,-6.2);M(new THREE.TorusGeometry(2.2,.12,12,40),p.a,0,3.2,-5.9,{m:.4})}
+else{M(new B(.3,5,.3),0x7a5a3a,-3,2.5,-5);M(new B(.3,5,.3),0x7a5a3a,3,2.5,-5);M(new B(6.6,.3,.4),0x7a5a3a,0,5,-5);
+for(let i=0;i<14;i++)M(new SP(.28,10,8),0x4f7f45,-3+i*.46,4.9+Math.sin(i)*.15,-4.9);
+for(let i=0;i<7;i++){const x=-9+i*3,z=-7-(i%2);M(new C(.25,.35,2.6,8),0x6b4a2c,x,1.3,z);M(new SP(1.5,12,10),0x4f7f45+i*0x050200,x,3.4,z)}}
+// altar
+M(new B(5.2,.3,2.8),t===2?0x8b6a45:0xcfc8b8,0,.15,-3.5);
+M(new B(5.4,.04,3),p.a,0,.33,-3.5,{r:.9});
+// vessel
+const v=S.ves,y0=.35,wood=v===0?0x3f2a20:0xa8793f;
+if(v<2){const L=3.1,W=1.2,y1=y0+.1,zc=-3.5;M(new B(L+.7,.1,W+.7),0xeee8da,0,y0+.05,zc,{r:.6}); // raised dais
+M(new B(L,.9,W),wood,0,y1+.45,zc,{r:.35});M(new B(L+.14,.16,W+.14),wood,0,y1+.98,zc,{r:.3});M(new B(L-.5,.1,W-.4),wood,0,y1+1.1,zc,{r:.3});
+M(new B(L+.18,.06,.08),p.a,0,y1+.88,zc+W/2+.05,{m:.7,r:.3});M(new B(L+.18,.06,.08),p.a,0,y1+.88,zc-W/2-.05,{m:.7,r:.3});
+M(new B(.14,.03,W+.2),p.a,0,y1+1.16,zc,{m:.6,r:.3});
+for(let i=0;i<4;i++)M(new B(.3,.07,.07),0xd4af37,-1.1+i*.73,y1+.55,zc+W/2+.04,{m:.9,r:.25}); // gold handles
+for(let i=0;i<5;i++)bloom(-.9+i*.45,y1+1.3,zc+(i%2?.15:-.15),p)} // flower spray on the lid
+else{const pr=[[0,0],[.25,0],[.3,.15],[.45,.5],[.4,.8],[.25,.95],[.28,1.05],[0,1.05]].map(a=>new THREE.Vector2(a[0],a[1]));
+M(new B(2.2,.1,1.6),0xeee8da,0,y0+.05,-3.5,{r:.6});if(v===4)M(new C(.5,.6,.7,24),0xe9e4d8,0,y0+.45,-3.5);
+const u=M(new THREE.LatheGeometry(pr,28),v===2?0xf2f0ec:v===3?p.a:0xc9a24b,0,y0+.1+(v===4?.7:0),-3.5,{r:.3,m:v===4?.7:.1});u.scale.setScalar(v===4?1.5:1.9)}
+// plaque on wall + memory corner easel
+const pm=new THREE.MeshStandardMaterial({map:tex}),pl=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2),pm);pl.position.set(0,3.4,-5.95);dyn.add(pl);
+M(new B(3.4,.1,.1),p.a,0,4.45,-5.95,{m:.5});M(new B(3.4,.1,.1),p.a,0,2.35,-5.95,{m:.5});
+M(new B(.08,1.8,.08),0x7a5a3a,-5.2,.9,-1);M(new B(.08,1.8,.08),0x7a5a3a,-4.2,.9,-1);
+const ep=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.7),pm);ep.position.set(-4.7,1.6,-.93);ep.rotation.y=.3;dyn.add(ep);
+M(new B(1.2,.8,.05),p.a,-4.7,1.6,-.98,{m:.4}).rotation.y=.3;
+// themed extras
+const col=(x,z)=>{M(new C(.3,.35,5,16),0xe8e2d4,x,2.5,z);M(new B(.9,.25,.9),0xd2cab8,x,5.1,z)};
+if(t===0){[-5,5].forEach(x=>{col(x,-5);col(x,1)});[-2.6,2.6].forEach(x=>{M(new C(.2,.25,1.2,12),p.a,x,.9,-3.5,{m:.5});M(new C(.05,.05,.4,8),0xfff6e0,x,1.7,-3.5,{e:0xffa040})})}
+if(t===1){M(new B(6,.05,3.6),0xffffff,0,.02,-3,{r:.3})}
+if(t===3)[[-5,-4],[5,-4],[5,1.5]].forEach(([x,z],i)=>{M(new C(.4,.5,1.2,6),0xf0ece4,x,.6,z);M(i?new THREE.TorusKnotGeometry(.35,.1,60,8):new THREE.IcosahedronGeometry(.45),p.a,x,1.8,z,{m:.5,r:.3})});
+if(t===5)M(new C(1.4,1.4,.03,28),p.a,-4.7,.02,-.2); // Personal Memorial Corner rug
+if(t===2||t===4||t===5){for(let i=0;i<9;i++){const x=-6+i*1.5;M(new SP(.18,10,8),p.t,x,4.7-Math.sin(i/8*Math.PI)*.8,-3.8,{e:p.t})}
+if(t===5)[-5,5].forEach(x=>col(x,-5))}
+// florals
+const n=S.fl*3;for(let i=0;i<n;i++){const a=Math.PI*(.1+.8*(i/Math.max(n-1,1))),x=Math.cos(a)*3.6*(i%2?1:.85),z=-3.5+Math.sin(a)*1.1+.6;
+M(new C(.03,.03,1+(i%3)*.3,6),0x4f7f45,x,.7,z);bloom(x,1.3+(i%3)*.3,z,p)}
+
+// ribbons / altar drape
+M(new B(5.2,.9,.05),p.a,0,.7,-2.08,{r:.95});
+// props (right side)
+S.props.forEach((k,i)=>{const x=3+i*1.1,z=1.5-i*.1;M(new B(.9,.8,.9),0xcfc8b8,x,.4,z);
+if(k===0){M(new B(.5,.1,.38),0x8a3b2e,x,.85,z);M(new B(.45,.08,.34),0xf5f0e4,x,.94,z);M(new B(.4,.07,.3),p.a,x,1.02,z)}
+if(k===1){const g=new THREE.Group();g.position.set(x,.8,z);g.rotation.set(0,-.3,.1);dyn.add(g);
+const a=(r,d,col,px,py,pz)=>{const m=M(new C(r,r,d,24),col,px,py,pz,{g,r:.5});m.rotation.x=Math.PI/2;return m};
+a(.2,.1,0xc98a43,0,.22,0);a(.15,.1,0xc98a43,0,.47,0);a(.06,.01,0x1a1410,0,.3,.055);
+M(new B(.07,.75,.03),0x4a2f22,0,.88,0,{g});M(new B(.1,.17,.035),0x2a1c14,0,1.34,0,{g});M(new B(.12,.025,.02),0x2a1c14,0,.12,.055,{g});
+[-.04,-.02,0,.02,.04].forEach(o=>M(new B(.004,1,.004),0xe8e8e8,o,.78,.06,{g}))}
+if(k===2){const g=new THREE.Group();g.position.set(x,.8,z);dyn.add(g);
+M(new C(.16,.18,.05,20),0x3a2a1e,0,.025,0,{g});M(new C(.02,.02,.2,8),0xc9a24b,0,.15,0,{g,m:.8});
+const gt=new THREE.Group();gt.position.set(0,.5,0);gt.rotation.z=.41;g.add(gt);
+globe=new THREE.Mesh(new SP(.3,24,16),new THREE.MeshStandardMaterial({map:globeTex(),roughness:.5}));globe.castShadow=true;gt.add(globe);
+M(new C(.012,.012,.8,8),0xc9a24b,0,0,0,{g:gt,m:.8});M(new THREE.TorusGeometry(.34,.015,8,40),0xc9a24b,0,.5,0,{g,m:.8})}
+if(k===3){const g=new THREE.Group();g.position.set(x-.12,.8,z);g.rotation.y=-.3;dyn.add(g);
+M(new C(.11,.09,.2,16),0xe9e4d8,0,.1,0,{g}); // brush cup
+[[-.1,0xe86a8a],[0,0x4a7fd0],[.1,p.a]].forEach(([t,col],j)=>{const gr=new THREE.Group();gr.position.set(0,.18,0);gr.rotation.set((j-1)*.15,0,-t*2.2);g.add(gr);
+M(new C(.012,.018,.5,8),0x7a5a3a,0,.25,0,{g:gr});M(new C(.02,.02,.1,8),0xc0c0c8,0,.55,0,{g:gr,m:.8});M(new C(.003,.022,.12,8),col,0,.66,0,{g:gr})});
+M(new C(.17,.17,.02,20),0xd9b88a,.34,.015,.02,{g});[0xe86a8a,0x4a7fd0,0xf5d04a].forEach((c,j)=>M(new SP(.03,8,6),c,.34+(j-1)*.07,.035,j%2?.05:-.04,{g}))}
+if(k===4){M(new C(.2,.15,.28,16),0xb96a4c,x,.94,z);M(new C(.2,.2,.03,16),0x4a3526,x,1.07,z);M(new C(.22,.22,.04,16),0xb96a4c,x,1.1,z);
+for(let j=0;j<9;j++){const a=j*.7,tl=.45+(j%3)*.25,r=.06+tl*.1,lf=M(new SP(.09,8,6),[0x3f7a3a,0x4f8f45,0x5a9a4e][j%3],x+Math.cos(a)*r,1.3+(j%3)*.06,z+Math.sin(a)*r);lf.scale.set(1,2.2,.3);lf.rotation.order='YXZ';lf.rotation.set(tl,Math.PI/2-a,0)}}});
+// keepsake table
+if(S.kp){M(new C(.7,.7,.08,24),0xcfc8b8,-3.2,1,1.8);M(new C(.06,.06,1,8),0x7a5a3a,-3.2,.5,1.8);
+keeps(p)}
+chairs();media();plaque()}
+// ---- Flower types & colours ----
+const FT=['Chrysanthemum','Rose','Lily','Carnation'],FCL=[['pal','Match palette'],['pink','Pink'],['red','Red'],['white','White'],['yellow','Yellow']],FCC={pink:0xf08aa8,red:0xc4202f,white:0xfafafa,yellow:0xf2cf4a};
+function bloom(x,y,z,p){const c=S.fc==='pal'?p.a:FCC[S.fc],c2=S.fc==='pal'?p.t:c;
+if(S.fk===0){for(let k=0;k<10;k++){const b=k*.63;M(new SP(.1,6,6),k%2?c:c2,x+Math.cos(b)*.15,y+Math.sin(b)*.1,z+Math.sin(b)*.15)}M(new SP(.09,6,6),0xf2cf4a,x,y,z+.06)}
+else if(S.fk===1){const dk=new THREE.Color(c).multiplyScalar(.7).getHex();M(new SP(.06,8,8),dk,x,y+.05,z);
+[[5,.05,.055,.15,.07],[6,.09,.075,.5,.03],[7,.13,.09,.95,-.01]].forEach(([n,r,s,t,dy],j)=>{for(let k=0;k<n;k++){const a=k*Math.PI*2/n+j*.5,m=M(new SP(s,8,6),j?c:dk,x+Math.cos(a)*r,y+dy,z+Math.sin(a)*r);m.scale.set(1,1.15,.4);m.rotation.order='YXZ';m.rotation.set(t,Math.PI/2-a,0)}});
+M(new C(.05,.02,.08,8),0x3f7a3a,x,y-.1,z);for(let k=0;k<2;k++){const l=M(new SP(.1,8,6),0x3f7a3a,x+(k?.16:-.16),y-.3,z);l.scale.set(1,.15,.5);l.rotation.z=k?.5:-.5}}
+else if(S.fk===2){for(let k=0;k<5;k++){const b=k*1.26,m=M(new C(.09,.01,.32,6),c,x+Math.cos(b)*.1,y+.05,z+Math.sin(b)*.1);m.rotation.set(Math.sin(b)*.5,0,-Math.cos(b)*.5)}}
+else{for(let k=0;k<7;k++){const b=k*.9;M(new SP(.1,6,6),k%2?c:c2,x+Math.cos(b)*.14,y+.03,z+Math.sin(b)*.14)}M(new SP(.11,6,6),c,x,y+.06,z)}}
+// ---- Uploaded photos / video and the Farewell Wall (click any to zoom) ----
+const PH=[],ZM=[],SL=[[-3.3,3.2],[3.3,3.2],[-4.8,3.2],[4.8,3.2],[-6.2,3.2],[6.2,3.2]];let vid=null,vtex=null;
+const wcv=document.createElement('canvas');wcv.width=1024;wcv.height=640;const wtex=new THREE.CanvasTexture(wcv);
+function wallDraw(){const c=wcv.getContext('2d'),p=PAL[S.pal];c.fillStyle='#'+new THREE.Color(p.b).getHexString();c.fillRect(0,0,1024,640);c.fillStyle='#'+new THREE.Color(p.a).getHexString();c.fillRect(0,0,1024,12);
+c.fillStyle='#2c2a26';c.textAlign='center';c.font='italic 38px Georgia';c.fillText('Farewell Notes',512,64);c.textAlign='left';
+(S.notes.length?S.notes.slice(-6):['Your farewell notes will appear here.']).forEach((n,i)=>{const x=30+(i%2)*490,y=95+Math.floor(i/2)*180;c.fillStyle='rgba(255,255,255,.75)';c.fillRect(x,y,474,165);c.fillStyle='#2c2a26';c.font='italic 26px Georgia';wrap(c,n,x+16,y+40,440,32)});wtex.needsUpdate=true}
+// ---- Life-Story Tribute Film (plays uploaded video, or a slideshow of uploaded photos) ----
+const fcv=document.createElement('canvas');fcv.width=640;fcv.height=360;const ftex=new THREE.CanvasTexture(fcv);let fm=false;
+function filmTick(T){if(!fm)return;const c=fcv.getContext('2d');c.fillStyle='#1b1d22';c.fillRect(0,0,640,360);
+const fit=(im,w,h)=>{const s=Math.min(640/w,360/h);c.drawImage(im,(640-w*s)/2,(360-h*s)/2,w*s,h*s)};
+if(vid&&vid.readyState>1)fit(vid,vid.videoWidth,vid.videoHeight);
+else if(PH.length){const i=Math.floor(T/4)%PH.length;c.globalAlpha=Math.min(1,(T/4%1)*3);const im=PH[i].t.image;fit(im,im.width,im.height);c.globalAlpha=1}
+else{c.fillStyle='#f3efe4';c.textAlign='center';c.font='italic 34px Georgia';c.fillText('Life-Story Tribute Film',320,160);c.font='20px Georgia';c.fillText('Add photos or a video to play here',320,200);c.beginPath();c.moveTo(300,235);c.lineTo(300,285);c.lineTo(342,260);c.fill()}
+if(vid||PH.length){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,322,640,38);c.fillStyle='#f3efe4';c.textAlign='center';c.font='italic 18px Georgia';c.fillText(S.nm||'In Loving Memory',320,347)}
+ftex.needsUpdate=true}
+// ---- Live ceremony: guests arrive, an officiant speaks, family pays respects ----
+const crowd=new THREE.Group(),lect=new THREE.Group();crowd.visible=false;scene.add(crowd);crowd.add(lect);lect.position.set(3.7,0,-2.2);
+{const m=(g,c,p)=>{const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.6}));o.position.set(...p);o.castShadow=true;lect.add(o);return o};m(new B(.7,1.05,.45),0x6b4a2c,[0,.53,0]);m(new B(.8,.05,.55),0x7a5a3a,[0,1.08,0]).rotation.x=.2;m(new B(.3,.03,.22),0xf3efe4,[0,1.13,0])}
+let cer=false,ct=0,ev=0,EV=[],AG=[],fam=[],off=null,capT='',sayT='';
+// What the officiant says, shown as subtitles (uses the honoree's name, message and tribute)
+const SPL=()=>{const n=S.nm||'our loved one';return [[22,'“Dear family and friends, thank you for gathering today to honor '+n+'.”'],[29,'“We come together not only to mourn, but to celebrate a life that touched us all.”'],[36,S.ms?'“'+S.ms+'”':'“Every memory we hold is a gift they left behind.”'],[44,S.st?'“'+S.st.slice(0,140)+(S.st.length>140?'…':'')+'”':'“May we carry their kindness forward in the way we live.”'],[50,'“Let us now invite the family to say their farewell.”'],[66,'“Let us bow our heads for a moment of silence.”'],[75,'“Thank you for being here. May love and memory carry us forward.”'],[81,'']]};
+const SK=[0xf1c9a5,0xe0ac82,0xc68a62,0x8d5a3b],HR=[0x1c1410,0x2b1d14,0x4a3425,0xd8d8d8,0x111111],SU=[0x0b0b0e,0x101014,0x14141a],rn=a=>a[Math.random()*a.length|0];
+const CP=[[0,'Guests arrive and take their seats'],[22,'The officiant opens the ceremony with words of welcome'],[40,'Loved ones share memories of a life well lived'],[50,'The family approaches to pay their respects'],[66,'A moment of silence'],[76,'Thank you for honoring a life']];
+const sitF=a=>{a.sit=S.seats>0;a.g.rotation.y=Math.PI};
+function person(suit,skin,hair,fem){const g=new THREE.Group(),mk=(geo,c,p,par)=>{const o=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.8}));o.position.set(...p);o.castShadow=true;(par||g).add(o);return o};
+const up=new THREE.Group();up.position.y=.5;g.add(up);g.up=up;
+g.lg=[-.1,.1].map(x=>{const p=new THREE.Group();p.position.set(x,.5,0);g.add(p);mk(new B(.16,.5,.18),suit,[0,-.25,0],p);return p});
+mk(new B(.38,.5,.22),suit,[0,.25,0],up);mk(new SP(.12,10,8),skin,[0,.64,0],up);mk(new SP(.13,10,8),hair,[0,.67,-.03],up);if(fem){mk(new B(.26,.3,.08),hair,[0,.5,-.09],up);mk(new B(.38,.34,.24),suit,[0,-.08,0],up)}else if(suit!==0x1b1b1f){mk(new B(.12,.3,.02),0xf5f5f5,[0,.36,.115],up);mk(new B(.04,.26,.025),0x0a0a0a,[0,.33,.125],up)}
+g.ar=[-.25,.25].map(x=>{const p=new THREE.Group();p.position.set(x,.47,0);up.add(p);mk(new B(.1,.42,.11),suit,[0,-.2,0],p);mk(new SP(.05,6,6),skin,[0,-.43,0],p);return p});
+g.scale.setScalar(1.3);return g}
+function cerReset(){AG.forEach(a=>crowd.remove(a.g));AG=[];fam=[];ct=0;ev=0;capT='';sayT='';
+const rows=Math.max(S.seats,1),seats=[];for(let r=0;r<rows;r++)for(let j=0;j<4;j++)[-1,1].forEach(s=>seats.push([s*(1.1+j*.75),3.2+r*1.1]));
+const add=(g,d,q,o)=>{g.position.set(0,0,14);g.visible=d<=0;crowd.add(g);const a=Object.assign({g,q,d,sit:false,wk:0,bow:0},o);AG.push(a);return a},pp=()=>person(rn(SU),rn(SK),rn(HR),Math.random()<.5);
+seats.slice(0,4).forEach((s,i)=>fam.push(add(pp(),12+i*1.2,[[0,s[1]],[s[0],s[1],sitF]],{sx:s[0],sz:s[1]})));
+let n=0;if(S.seats>0)for(let i=0;i<3;i++)[-1,1].forEach(s=>{add(pp(),1+n*.3,[[0,-.4],[s*5.7,-.4],[s*5.7,-3.5+i*.8],[s*6.4,-3.5+i*.8,a=>{a.sit=true;a.g.rotation.y=-s*Math.PI/2}]]);n++});
+seats.slice(4).forEach(s=>{add(pp(),1+n*.3,[[0,s[1]],[s[0],s[1],sitF]]);n++});
+const o=person(0x1b1b1f,rn(SK),0xcfcfcf,false),st=new THREE.Mesh(new B(.1,.5,.24),new THREE.MeshStandardMaterial({color:0xf1ead8}));st.position.set(0,.25,0);o.up.add(st);
+off=add(o,6,[[3.7,-2.9,a=>{a.g.rotation.y=.1}]]);o.position.set(7,0,-1);
+EV=[[22,()=>{off.talk=true}],[50,respects],[66,()=>{AG.forEach(a=>{if(a.g.lg&&(a.sit||a===off))a.bow=.25});off.talk=false}],[75,()=>{off.talk=true}]]}
+function flower(x){const g=new THREE.Group();g.position.set(x,.42,-2.45);const s=new THREE.Mesh(new SP(.1,8,6),new THREE.MeshStandardMaterial({color:rn([0xe86a8a,0xffffff])}));s.position.y=.1;g.add(s);const t=new THREE.Mesh(new C(.012,.012,.12,5),new THREE.MeshStandardMaterial({color:0x4f7f45}));t.position.y=.03;g.add(t);crowd.add(g);AG.push({g,q:[],d:0,sit:0,wk:0,bow:0})}
+function respects(){fam.slice(0,2).forEach((a,i)=>{const fx=i?.4:-.4;a.sit=false;a.q=[[0,a.sz],[fx,-1.3,b=>{b.bow=.55;b.d=3;flower(fx)}],[fx,-1.3,b=>{b.bow=0}],[0,a.sz],[a.sx,a.sz,sitF]]})}
+function pose(a,dt){const g=a.g;if(!g.lg)return;const w=a.d<=0&&a.q.length&&!a.sit,t=a.wk;
+if(a.sit){g.lg.forEach(l=>l.rotation.x=-1.5);g.position.y=-.13;g.ar.forEach(r=>r.rotation.x=-.4)}
+else{g.position.y=w?Math.abs(Math.sin(t))*.03:0;g.lg[0].rotation.x=w?Math.sin(t)*.6:0;g.lg[1].rotation.x=w?-Math.sin(t)*.6:0;g.ar[0].rotation.x=w?-Math.sin(t)*.5:0;g.ar[1].rotation.x=w?Math.sin(t)*.5:0}
+if(a.talk){g.ar[1].rotation.x=-1.1+Math.sin(ct*2.2)*.3;g.ar[0].rotation.x=-.3}
+if(a.bow>.3)g.ar.forEach(r=>r.rotation.x=-1.3);g.up.rotation.x+=(a.bow-g.up.rotation.x)*Math.min(1,dt*3)}
+function cerTick(dt){if(!cer)return;ct+=dt;while(ev<EV.length&&ct>=EV[ev][0])EV[ev++][1]();
+const cp=CP.filter(c=>c[0]<=ct).pop();if(cp&&cp[1]!==capT){capT=cp[1];$('#cap').textContent=capT}
+const sp=SPL().filter(x=>x[0]<=ct).pop(),tx=sp?sp[1]:'';if(tx!==sayT){sayT=tx;const e=$('#say');e.textContent=tx;e.style.display=tx?'block':'none'}
+AG.forEach(a=>{if(a.d>0){a.d-=dt;if(a.d<=0)a.g.visible=true}else if(a.q.length){const w=a.q[0],dx=w[0]-a.g.position.x,dz=w[1]-a.g.position.z,L=Math.hypot(dx,dz),s=1.5*dt;
+if(L<=s){a.g.position.set(w[0],a.g.position.y,w[1]);a.q.shift();if(w[2])w[2](a)}else{a.g.position.x+=dx/L*s;a.g.position.z+=dz/L*s;a.g.rotation.y=Math.atan2(dx,dz);a.wk+=dt*7}}pose(a,dt)});
+if(ct>82)cerReset()}
+function startCer(){cer=!cer;crowd.visible=cer;$('#cap').style.display=cer?'block':'none';if(!cer)$('#say').style.display='none';
+if(cer){cerReset();setWalk(false);stroll=false;Object.assign(goal,{th:.35,ph:1.2,r:12});goal.t.set(0,1.2,0)}else{AG.forEach(a=>crowd.remove(a.g));AG=[]}
+[...$('#views').children].forEach(b=>{if(b.textContent==='Live ceremony')b.classList.toggle('on',cer)})}
+// ---- Globe (Travel prop) ----
+let globe=null,gtex=null;
+function globeTex(){if(gtex)return gtex;const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.fillStyle='#3a76b0';x.fillRect(0,0,512,256);x.fillStyle='#7aa86a';
+[[90,90,60,40],[150,170,25,45],[270,80,40,35],[300,150,35,45],[400,90,60,35],[440,190,30,18],[40,200,30,12]].forEach(([a,b,w,h])=>{x.beginPath();x.ellipse(a,b,w,h,.3,0,7);x.fill()});
+x.strokeStyle='rgba(255,255,255,.25)';for(let i=0;i<=12;i++){x.beginPath();x.moveTo(i*512/12,0);x.lineTo(i*512/12,256);x.stroke()}for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,i*256/6);x.lineTo(512,i*256/6);x.stroke()}
+return gtex=new THREE.CanvasTexture(c)}
+// ---- Keepsake table items ----
+const KEEP=[['photo','Framed photo'],['video','Mini video'],['flowers','Flowers'],['hat','Hat'],['candle','Candle'],['gift','Gift box'],['letter','Letter']];
+function keeps(p){const n=S.keep.length;S.keep.forEach((k,i)=>{const a=i*Math.PI*2/Math.max(n,1),x=n===1?-3.2:-3.2+Math.cos(a)*.38,z=n===1?1.8:1.8+Math.sin(a)*.38,y=1.04;
+if(k==='photo'){M(new B(.3,.38,.03),0x7a5a3a,x,y+.2,z);const m=new THREE.Mesh(new THREE.PlaneGeometry(.24,.32),new THREE.MeshBasicMaterial({map:PH[0]?PH[0].t:null,color:PH[0]?0xffffff:0xf3efe4}));m.position.set(x,y+.2,z+.02);dyn.add(m)}
+else if(k==='video'){M(new B(.46,.3,.03),0x2a2a2a,x,y+.17,z);const m=new THREE.Mesh(new THREE.PlaneGeometry(.4,.225),new THREE.MeshBasicMaterial({map:ftex}));m.position.set(x,y+.17,z+.02);dyn.add(m)}
+else if(k==='flowers'){M(new C(.05,.07,.18,10),0xe9e4d8,x,y+.09,z);M(new C(.012,.012,.2,5),0x4f7f45,x,y+.25,z);bloom(x,y+.38,z,p)}
+else if(k==='hat'){M(new C(.2,.2,.02,20),0x2f2f33,x,y+.01,z);M(new C(.11,.11,.14,16),0x2f2f33,x,y+.09,z);M(new C(.112,.112,.03,16),p.a,x,y+.05,z)}
+else if(k==='candle'){M(new C(.04,.04,.2,10),0xfff6e0,x,y+.1,z);M(new SP(.025,6,6),0xffd060,x,y+.23,z,{e:0xffa030})}
+else if(k==='gift'){M(new B(.2,.16,.2),p.a,x,y+.08,z);M(new B(.21,.04,.04),0xffffff,x,y+.17,z)}
+else{M(new B(.3,.01,.2),0xf5efe0,x,y+.005,z);M(new SP(.03,6,6),0xb3263a,x,y+.03,z)}})}
+function media(){ZM.length=0;const p=PAL[S.pal],nat=TK[S.theme]===2;fm=!!(PH.length||vid||PK[S.pk].film||(S.kp&&S.keep.includes('video')));
+
+
+PH.forEach((o,i)=>{const [x,y]=SL[i],wd=Math.min(1.3,1.4*o.a),h=wd/o.a,m=new THREE.Mesh(new THREE.PlaneGeometry(wd,h),new THREE.MeshBasicMaterial({map:o.t}));m.position.set(x,y,-5.93);m.userData.v=[0,1.55,2.8,x,y,-6];dyn.add(m);ZM.push(m);M(new B(wd+.15,h+.15,.05),p.a,x,y,-5.99,{m:.3});if(nat)M(new B(.06,y-.8,.06),0x7a5a3a,x,(y-.8)/2,-5.95)});
+if(PH.length||vid||PK[S.pk].film){const m=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.8),new THREE.MeshBasicMaterial({map:ftex}));m.position.set(-6.85,2.7,-2.7);m.rotation.y=Math.PI/2;m.userData.v=[Math.PI/2,1.5,3.2,-6.85,2.7,-2.7];dyn.add(m);ZM.push(m);M(new B(.06,1.95,3.35),0x2a2a2a,-6.9,2.7,-2.7);M(new B(.1,1.8,.1),0x2a2a2a,-6.92,.9,-2.7)}}
+// Bespoke Concierge: Life-Story Tribute Film screen on the left wall
+function film(){if(!PK[S.pk].film)return;const c=document.createElement('canvas');c.width=512;c.height=288;const x=c.getContext('2d');x.fillStyle='#1b1d22';x.fillRect(0,0,512,288);x.fillStyle='#f3efe4';x.textAlign='center';x.font='italic 30px Georgia';x.fillText('Life-Story Tribute Film',256,130);x.font='18px Georgia';x.fillText(S.nm||'In Loving Memory',256,170);x.beginPath();x.moveTo(236,200);x.lineTo(236,240);x.lineTo(270,220);x.fill();
+const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.35),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(-6.85,2.6,-2.7);m.rotation.y=Math.PI/2;dyn.add(m);M(new B(.06,1.5,2.55),0x2a2a2a,-6.9,2.6,-2.7)}
+// Guest seating: rows facing the altar plus a few chairs along each side wall
+function chairs(){const p=PAL[S.pal],wd=TK[S.theme]===2?0x8b6a45:0xb89a6e;
+const ch=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;dyn.add(g);
+M(new B(.55,.08,.5),wd,0,.45,0,{g});M(new B(.47,.07,.42),p.a,0,.52,0,{g,r:.95});M(new B(.55,.6,.07),wd,0,.8,.22,{g});
+[[-.24,-.2],[.24,-.2],[-.24,.2],[.24,.2]].forEach(a=>M(new B(.06,.45,.06),wd,a[0],.22,a[1],{g}))};
+for(let r=0;r<S.seats;r++)for(let j=0;j<4;j++)[-1,1].forEach(s=>ch(s*(1.1+j*.75),3.2+r*1.1,0));
+if(S.seats>0)for(let i=0;i<3;i++){ch(-6.4,-3.5+i*.8,-Math.PI/2);ch(6.4,-3.5+i*.8,Math.PI/2)}}
+// ===== Mood =====
+function mood(){const m=MOODS[S.mood];scene.background=new THREE.Color(m.sky);scene.fog=new THREE.Fog(m.sky,18,45);
+sun.color.set(m.sun);sun.intensity=m.si;hemi.intensity=m.amb;sun.position.set(S.mood==='golden'?-8:6,S.mood==='golden'?4:10,6);cl.forEach(l=>l.base=m.cl);renderer.toneMappingExposure=1}
+// ===== Petals =====
+const NP=140,pg=new THREE.BufferGeometry(),pa=new Float32Array(NP*3);
+for(let i=0;i<NP;i++)pa.set([(Math.random()-.5)*16,Math.random()*7,(Math.random()-.5)*14],i*3);
+pg.setAttribute('position',new THREE.BufferAttribute(pa,3));const pmat=new THREE.PointsMaterial({size:.09,transparent:true,opacity:.8});scene.add(new THREE.Points(pg,pmat));
+// ===== Camera: orbit + presets + stroll =====
+const cam={th:.2,ph:1.2,r:13,t:new THREE.Vector3(0,1.8,-3)},goal={th:.2,ph:1.2,r:13,t:new THREE.Vector3(0,1.8,-3)};let stroll=false,st=0;
+const VIEWS={'Overview':{th:.2,ph:1.2,r:13,t:[0,1.8,-3]},'Floral & Altar':{th:.1,ph:1.4,r:5,t:[0,1.2,-3.5]},'Memory Corner':{th:.9,ph:1.35,r:5.5,t:[-4.5,1.3,-1]},'Tribute Film':{th:1.5708,ph:1.5,r:3.4,t:[-6.85,2.7,-2.7]}};
+const path=new THREE.CatmullRomCurve3([[0,1.7,8],[-4,1.7,4],[-5,1.7,0],[-1,1.7,2],[4,1.7,3],[0,1.7,7]].map(a=>new THREE.Vector3(...a)),true);
+function go(k){stroll=false;setWalk(false);const v=VIEWS[k];Object.assign(goal,{th:v.th,ph:v.ph,r:v.r});goal.t.set(...v.t)}
+// ----- Free first-person walk mode (WASD / arrows, drag to look, on-screen pad on touch) -----
+let walk=false;const pl={x:0,z:9,yaw:0,pit:-.05},K={},HINT=$('#hint').textContent,pad=$('#pad');
+function setWalk(on){walk=on;if(on)stroll=false;pad.style.display=on?'grid':'none';$('#hint').textContent=on?'Walk mode: W/A/S/D or on-screen pad to move · arrow keys or drag to look · Shift to hurry · Esc to exit':HINT;if(on){pl.x=0;pl.z=9;pl.yaw=0;pl.pit=-.05;camera.rotation.order='YXZ'}}
+[['',''],['▲','w'],['',''],['◀','ArrowLeft'],['▼','s'],['▶','ArrowRight']].forEach(([l,k])=>{if(!k){pad.append(document.createElement('span'));return}const b=document.createElement('button');b.textContent=l;b.title='Move';b.onpointerdown=e=>{e.preventDefault();K[k]=1};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>K[k]=0;pad.append(b)});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'&&walk){go('Overview');return}K[e.key.length===1?e.key.toLowerCase():e.key]=1;if(walk&&e.key.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>{K[e.key.length===1?e.key.toLowerCase():e.key]=0});
+const blocked=(x,z)=>Math.abs(x)<3.1&&z<-1.7; // altar platform
+function walkStep(dt){const f=(K.w||K.ArrowUp?1:0)-(K.s||K.ArrowDown?1:0),s=(K.d?1:0)-(K.a?1:0);pl.yaw+=((K.ArrowLeft?1:0)-(K.ArrowRight?1:0))*1.8*dt;
+const sp=2.6*dt*(K.Shift?1.8:1),sy=Math.sin(pl.yaw),cy=Math.cos(pl.yaw),cl=THREE.MathUtils.clamp;
+const nx=cl(pl.x+(-sy*f+cy*s)*sp,-7.5,7.5),nz=cl(pl.z+(-cy*f-sy*s)*sp,-5,9.5);
+if(!blocked(nx,pl.z))pl.x=nx;if(!blocked(pl.x,nz))pl.z=nz;
+camera.position.set(pl.x,1.65,pl.z);camera.rotation.set(pl.pit,pl.yaw,0,'YXZ')}
+const LBL={Ceremony:'Live ceremony',Stroll:'Guided stroll',Walk:'Walk freely'};
+Object.keys(VIEWS).concat('Ceremony','Stroll','Walk').forEach(k=>{const b=document.createElement('button');b.className='chip';b.textContent=LBL[k]||k;b.onclick=()=>{k==='Ceremony'?startCer():k==='Stroll'?(setWalk(false),stroll=true,st=0):k==='Walk'?setWalk(true):go(k)};$('#views').append(b)});
+const dom=renderer.domElement,ptrs=new Map();let pd=0;
+dom.addEventListener('pointerdown',e=>{if(stroll){stroll=false;const o=camera.position.clone().sub(cam.t),s=new THREE.Spherical().setFromVector3(o);Object.assign(cam,{th:s.theta,ph:s.phi,r:s.radius});Object.assign(goal,{th:s.theta,ph:s.phi,r:s.radius})}
+dom.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,e);pd=0});
+dom.addEventListener('pointerup',e=>ptrs.delete(e.pointerId));dom.addEventListener('pointercancel',e=>ptrs.delete(e.pointerId));
+dom.addEventListener('pointermove',e=>{const o=ptrs.get(e.pointerId);if(!o)return;
+if(walk){pl.yaw-=(e.clientX-o.clientX)*.004;pl.pit=THREE.MathUtils.clamp(pl.pit-(e.clientY-o.clientY)*.004,-1.1,1.1);ptrs.set(e.pointerId,e);return}
+if(ptrs.size===2){const [a,b]=[...ptrs.values()],d0=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);ptrs.set(e.pointerId,e);const [c,d]=[...ptrs.values()],d1=Math.hypot(c.clientX-d.clientX,c.clientY-d.clientY);goal.r=THREE.MathUtils.clamp(goal.r*d0/d1,2.5,22);return}
+const dx=e.clientX-o.clientX,dy=e.clientY-o.clientY;ptrs.set(e.pointerId,e);
+if(e.buttons===2||e.shiftKey){const k=goal.r*.0018,right=new THREE.Vector3().setFromMatrixColumn(camera.matrix,0);goal.t.addScaledVector(right,-dx*k);goal.t.y=Math.max(.3,goal.t.y+dy*k)}
+else{goal.th-=dx*.006;goal.ph=THREE.MathUtils.clamp(goal.ph-dy*.006,.3,1.55)}});
+dom.addEventListener('wheel',e=>{e.preventDefault();goal.r=THREE.MathUtils.clamp(goal.r*(1+e.deltaY*.001),2.5,22)},{passive:false});
+dom.addEventListener('contextmenu',e=>e.preventDefault());
+// ===== Audio (starts only after a click) =====
+let ac,master,on=false;
+function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
+const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=700;f.connect(master);
+[130.8,196,261.6,329.6].forEach((fr,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=fr;g.gain.value=.05;const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=.05+i*.03;lg.gain.value=.025;l.connect(lg).connect(g.gain);o.connect(g).connect(f);o.start();l.start()});
+setInterval(()=>{if(!on)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=[523,587,659,784,880][Math.random()*5|0];g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.05,ac.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+3);o.connect(g).connect(master);o.start();o.stop(ac.currentTime+3.2)},4500)}}
+// ===== Music: a generative playlist (no external audio files needed) =====
+const TRK=[{n:'Quiet Dawn',r:261.6,sc:[0,2,4,7,9],ch:[[0,4,7],[5,9,12],[3,7,10],[7,11,14]],bpm:50,w:'sine'},
+{n:'Gentle Remembrance',r:220,sc:[0,3,5,7,10],ch:[[0,3,7],[8,12,15],[5,8,12],[7,10,14]],bpm:44,w:'triangle'},
+{n:'Garden Breeze',r:293.7,sc:[0,2,4,7,9],ch:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],bpm:58,w:'sine'},
+{n:'Celebration of Life',r:261.6,sc:[0,2,4,5,7,9,11],ch:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],bpm:76,w:'triangle'}];
+let cur=0,tmr=null,beat=0,vol=.6,own=null;
+function eng(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;const d=ac.createDelay(1),fb=ac.createGain();d.delayTime.value=.42;fb.gain.value=.38;master.connect(ac.destination);master.connect(d);d.connect(fb);fb.connect(d);d.connect(ac.destination)}
+function note(f,t,dur,w,g){const o=ac.createOscillator(),e=ac.createGain();o.type=w;o.frequency.value=f;e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(g,t+Math.min(.08,dur/4));e.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(e).connect(master);o.start(t);o.stop(t+dur+.05)}
+function tick(){const T=TRK[cur],t=ac.currentTime+.05,bl=60/T.bpm,b=beat%4;
+if(b===0)T.ch[Math.floor(beat/4)%T.ch.length].forEach(s=>note(T.r/2*2**(s/12),t,bl*4.5,'sine',.07));
+if(Math.random()<.6)note(T.r*2**((T.sc[Math.random()*T.sc.length|0]+(Math.random()<.3?24:12))/12),t,bl*2.5,T.w,.06);
+if(++beat>=64){cur=(cur+1)%(S.pk===0?1:TRK.length);beat=0;ui()}}
+function startTrack(){clearInterval(tmr);beat=0;tick();tmr=setInterval(tick,60000/TRK[cur].bpm)}
+$('#snd').onclick=()=>{try{eng();ac.resume();on=!on;master.gain.linearRampToValueAtTime(on?vol*1.5:0,ac.currentTime+1);
+if(on){own?own.play().catch(()=>{}):startTrack()}else{clearInterval(tmr);own&&own.pause()}
+$('#snd').classList.toggle('pri',on)}catch(e){$('#snd').textContent='Sound unavailable'}};
+// Volume: minus / plus buttons (10% steps)
+const sv=d=>{vol=Math.min(1,Math.max(0,Math.round((vol+d)*10)/10));$('#vl').textContent=Math.round(vol*100)+'%';if(ac&&on)master.gain.value=vol*1.5;if(own)own.volume=vol};$('#vm').onclick=()=>sv(-.1);$('#vp').onclick=()=>sv(.1);
+// Photo / video upload (read locally, never uploaded)
+$('#ph').onchange=e=>{[...e.target.files].slice(0,6).forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.needsUpdate=true;PH.push({t,a:im.width/im.height});if(PH.length>6)PH.shift();build()};im.src=r.result};r.readAsDataURL(f)});e.target.value=''};
+$('#vd').onchange=e=>{const f=e.target.files[0];if(!f)return;vid=document.createElement('video');vid.src=URL.createObjectURL(f);vid.loop=true;vid.muted=true;vid.playsInline=true;vid.play().catch(()=>{});build();e.target.value=''};
+$('#mc').onclick=()=>{PH.length=0;if(vid){vid.pause();vid=null}vtex=null;build()};
+// Click or tap a frame / the Farewell Wall to zoom in
+const rc=new THREE.Raycaster(),mv=new THREE.Vector2();let dn=[0,0];
+dom.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});
+dom.addEventListener('click',e=>{if(walk||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);rc.setFromCamera(mv,camera);const h=rc.intersectObjects(ZM)[0];if(h){stroll=false;const v=h.object.userData.v;Object.assign(goal,{th:v[0],ph:v[1],r:v[2]});goal.t.set(v[3],v[4],v[5])}});
+$('#mf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(own)own.pause();own=new Audio(URL.createObjectURL(f));own.loop=true;own.volume=vol;clearInterval(tmr);$('#mn').textContent='Your music: '+f.name;if(on)own.play().catch(()=>{$('#mn').textContent='This browser blocked that file.'})};
+// ===== UI =====
+function chips(id,items,get,set,multi){const el=$(id);el.innerHTML='';items.forEach(([k,n,lk])=>{const b=document.createElement('button');b.className='chip'+(get(k)?' on':'');b.textContent=n;if(lk){b.disabled=true;b.style.opacity=.4;b.title='Included in a higher package'}b.onclick=()=>{set(k);ui()};el.append(b)})}
+const arr=a=>a.map((n,i)=>[i,n]);
+// Apply the selected package's limits to the current design
+function cap(){const c=PK[S.pk];if(S.pk===0&&cur>0){cur=0;if(on&&!own)startTrack()}S.fl=Math.min(S.fl,c.fl);S.seats=Math.min(S.seats,c.se);S.props=S.props.slice(0,c.pp);if(!c.th.includes(S.theme))S.theme=c.th[0];if(!c.pal.includes(S.pal))S.pal=c.pal[0];if(!c.ve.includes(S.ves))S.ves=0;
+$('#flr').max=c.fl;$('#flr').value=S.fl;$('#fl').textContent=S.fl;$('#sr').max=c.se;$('#sr').value=S.seats;$('#sl').textContent=S.seats;pmat.color.set(PAL[S.pal].t)}
+$('#pk').onclick=e=>{const d=e.target.closest('.pk');if(!d)return;S.pk=+d.dataset.i;done('pkg');cap();build();ui();meter()};
+function ui(){const c=PK[S.pk],lock=(a,k)=>!a.includes(k);
+chips('#c-theme',arr(THEMES).map(([k,n])=>[k,n,lock(c.th,k)]),k=>S.theme===k,k=>{S.theme=k;done('style');build();meter()});
+chips('#c-pal',Object.entries(PAL).map(([k,v])=>[k,v.n,lock(c.pal,k)]),k=>S.pal===k,k=>{S.pal=k;done('style');build();pmat.color.set(PAL[k].t);meter()});
+chips('#c-mood',Object.entries(MOODS).map(([k,v])=>[k,v.n]),k=>S.mood===k,k=>{S.mood=k;mood()});
+chips('#c-ves',arr(VESSELS).map(([k,n])=>[k,n,lock(c.ve,k)]),k=>S.ves===k,k=>{S.ves=k;build()});
+chips('#c-prop',arr(PROPS).map(([k,n])=>[k,n,!S.props.includes(k)&&S.props.length>=c.pp]),k=>S.props.includes(k),k=>{const i=S.props.indexOf(k);i<0?S.props.push(k):S.props.splice(i,1);build();meter()});
+chips('#c-trk',TRK.map((t,k)=>[k,t.n,S.pk===0&&k>0]),k=>!own&&cur===k,k=>{cur=k;if(own){own.pause();own=null;$('#mn').textContent='Composed live in your browser.'}if(on)startTrack()});
+chips('#c-kp',KEEP,k=>S.keep.includes(k),k=>{const i=S.keep.indexOf(k);i<0?S.keep.push(k):S.keep.splice(i,1);S.kp=true;$('#kp').classList.add('on');build();meter()});
+chips('#c-ft',FT.map((n,k)=>[k,n]),k=>S.fk===k,k=>{S.fk=k;build()});chips('#c-fc',FCL,k=>S.fc===k,k=>{S.fc=k;build()});
+$('#pk').innerHTML=PK.map((p,i)=>`<div class="pk ${S.pk===i?'on':''}" data-i="${i}"><b>${p.n}</b> ${i===1?'<small>MOST POPULAR</small>':''}<div class="pp">${p.cost} VND</div><div class="sub">${p.best}</div>${S.pk===i?'<ul>'+p.f.map(f=>'<li>'+f+'</li>').join('')+'</ul>':''}</div>`).join('')}
+function ui_unused(){
+chips('#c-theme',arr(THEMES),k=>S.theme===k,k=>{S.theme=k;done('style');build();meter()});
+chips('#c-pal',Object.entries(PAL).map(([k,v])=>[k,v.n]),k=>S.pal===k,k=>{S.pal=k;done('pal');build();pmat.color.set(PAL[k].t);meter()});
+chips('#c-mood',Object.entries(MOODS).map(([k,v])=>[k,v.n]),k=>S.mood===k,k=>{S.mood=k;mood()});
+chips('#c-ves',arr(VESSELS),k=>S.ves===k,k=>{S.ves=k;build()});
+chips('#c-prop',arr(PROPS),k=>S.props.includes(k),k=>{const i=S.props.indexOf(k);i<0?S.props.push(k):S.props.splice(i,1);build();meter()})}
+function quests(){const Q=[['style','Choose a signature style'],['pkg','Choose a package'],['place','Place florals & an identity prop'],['msg','Seal your words: a message or tribute'],['snap','Share with family: Wish Certificate']];
+if(S.fl>0&&S.props.length)S.did.place=1;if(S.nm&&(S.ms||S.st)||S.notes.length)S.did.msg=1;
+$('#quests').innerHTML=Q.map(([k,n])=>`<div class="q ${S.did[k]?'d':''}"><b>${S.did[k]?'✓':''}</b>${n}</div>`).join('');$('#prog').style.width=Q.filter(q=>S.did[q[0]]).length/Q.length*100+'%'}
+function pers(){return Math.min(100,S.props.length*12+S.fl*3+(S.nm?10:0)+(S.ms?10:0)+(S.st?12:0)+(S.kp?8:0)+Math.min(S.notes.length*4,8)+(S.theme===2?8:S.theme===3?5:0)+S.pk*3)}
+function meter(){const p=pers();$('#pers').style.width=p+'%';$('#tier').textContent=p+'% personal · '+(p<25?'Classic Simplicity':p<50?'Gentle Personal Touch':p<75?'Richly Personal':'Signature Tribute')+' (conceptual tier)';quests()}
+['nm','ms','st','rp','wi'].forEach(id=>$('#'+id).oninput=e=>{S[id]=e.target.value;plaque();meter()});
+$('#flr').oninput=e=>{S.fl=+e.target.value;$('#fl').textContent=S.fl;build();meter()};
+$('#sr').oninput=e=>{S.seats=+e.target.value;$('#sl').textContent=S.seats;build()};
+$('#kp').onclick=e=>{S.kp=!S.kp;e.target.classList.toggle('on',S.kp);build();meter()};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#ga').onclick=()=>{const v=$('#gn').value.trim();if(!v)return;S.notes.push(v);const gb=$('#ga');gb.textContent='✓ Added to guestbook';setTimeout(()=>gb.textContent='Add to guestbook',2200);$('#gn').value='';$('#gl').innerHTML=S.notes.map(n=>`<div class="note">${esc(n)}</div>`).join('');meter()};
+$('#tog').onclick=()=>$('#side').classList.toggle('hide');
+if(innerWidth<700)$('#side').classList.add('hide');
+// ===== QR text =====
+const qrText=()=>'A Life Honored\n'+(S.nm||'In Loving Memory')+(S.ms?'\n'+S.ms:'')+(S.st?'\n'+S.st.slice(0,160):'');
+function qrCanvas(){const d=document.createElement('div');new QRCode(d,{text:qrText(),width:256,height:256,correctLevel:QRCode.CorrectLevel.L});return d.querySelector('canvas')}
+const hide=()=>$('#modal').classList.remove('show');
+// ===== Design Guide (6 questions) =====
+const WQ=[['What style feels most like them?',['Traditional & solemn','Minimalist & elegant','Close to nature','Celebration of life','Harmonious blend']],
+['How personal should the farewell be?',['A few small details (10–20%)','Several key items (30–50%)','Most of the space (60–80%)','Fully bespoke (100%)']],
+['Which message matters most?',['Family love and memories','Achievements and contribution','Passions that inspired them','Values to pass on','Words for those left behind']],
+['Which colour mood fits?',Object.values(PAL).map(v=>v.n)],['Which flower would they love?',FT],['Which package fits your budget?',PK.map(p=>p.n+' · '+p.cost+' VND')]];
+const MSG=['Their greatest legacy was the love they gave their family.','A life of purpose that made a lasting difference.','They lived with passion, and it inspired everyone around them.','Live with kindness, honesty and gratitude.','Be gentle with each other. I will always be with you.'],MP=[[4,0],[0,3],[1,3,2],[0,4],[0]];
+function wizApply(a){S.theme=[1,0,3,3,2][a[0]];S.pal=Object.keys(PAL)[a[3]];S.fk=a[4];S.pk=a[5];S.mood=a[0]===3?'golden':'morning';
+S.fl=a[1]+1;S.props=MP[a[2]].slice(0,a[1]+1);S.kp=a[1]>0;S.keep=['photo','flowers','gift','letter','candle','hat'].slice(0,a[1]*2);
+if(!S.ms){S.ms=MSG[a[2]];$('#ms').value=S.ms}S.did.style=1;S.did.pkg=1;cap();mood();build();ui();meter()}
+function wiz(i,a){const c=$('#card');$('#modal').classList.add('show');
+if(i>=WQ.length){wizApply(a);c.innerHTML='<h1>Your design is ready</h1><p>The scene now reflects your answers. Anything beyond your package\u2019s limits was trimmed; switch package to unlock more. Add a name and story to finish the plaque.</p><button class="btn pri" id="cl">See it</button>';$('#cl').onclick=hide;return}
+c.innerHTML='<div class="sub">Step '+(i+1)+' of '+WQ.length+'</div><h1>'+WQ[i][0]+'</h1><div class="chips" id="wo" style="margin:12px 0"></div><div class="chips">'+(i?'<button class="btn" id="wb">Back</button>':'')+'<button class="btn" id="wx">Cancel</button></div>';
+WQ[i][1].forEach((t,k)=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=()=>{a[i]=k;wiz(i+1,a)};$('#wo').append(b)});$('#wx').onclick=hide;if(i)$('#wb').onclick=()=>wiz(i-1,a)}
+$('#wz').onclick=()=>wiz(0,[]);
+// ===== Save / load pre-need wishes =====
+const SAVEK=['theme','pal','ves','fl','seats','pk','fk','fc','props','kp','keep','mood','nm','ms','st','notes','rp','wi'];
+$('#sv').onclick=()=>{const d={app:'a-life-honored',v:1,saved:new Date().toISOString().slice(0,10)};SAVEK.forEach(k=>d[k]=S[k]);const j=JSON.stringify(d,null,1);
+$('#card').innerHTML='<h1>Your saved wishes</h1><div class="sub">Copy this text or download the file and keep it with your family. Load it any time to continue.</div><textarea id="sj" readonly rows="10">'+esc(j)+'</textarea><div class="chips" style="margin-top:8px"><button class="btn" id="cj">Copy</button><button class="btn" id="dj">Download file</button><button class="btn pri" id="cl">Close</button></div>';
+$('#modal').classList.add('show');$('#cl').onclick=hide;$('#cj').onclick=()=>{$('#sj').select();try{navigator.clipboard.writeText(j)}catch(e){}$('#cj').textContent='Copied'};
+$('#dj').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download='my-wishes.json';a.click()}};
+$('#ld').onclick=()=>{$('#card').innerHTML='<h1>Load saved wishes</h1><div class="sub">Choose a saved file or paste its text.</div><input type="file" id="lf" accept=".json,application/json"><textarea id="lt" rows="8" placeholder="Paste saved wishes here"></textarea><div id="le" class="sub"></div><div class="chips"><button class="btn pri" id="la">Load</button><button class="btn" id="cl">Cancel</button></div>';
+$('#modal').classList.add('show');$('#cl').onclick=hide;$('#lf').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('#lt').value=t)};
+$('#la').onclick=()=>{try{const d=JSON.parse($('#lt').value);if(d.app!=='a-life-honored')throw 0;SAVEK.forEach(k=>{if(k in d&&typeof d[k]===typeof S[k])S[k]=d[k]});cap();['nm','ms','st','rp','wi'].forEach(k=>$('#'+k).value=S[k]);$('#kp').classList.toggle('on',S.kp);
+$('#gl').innerHTML=S.notes.map(n=>'<div class="note">'+esc(n)+'</div>').join('');build();mood();ui();meter();hide()}catch(e){$('#le').textContent='That does not look like a saved wishes file.'}}};
+// ===== Blueprint sheet (formatted summary shown in the Wish Certificate) =====
+function bpHTML(){const c=PK[S.pk],r=(a,b)=>'<tr><td>'+a+'</td><td>'+esc(String(b||'—'))+'</td></tr>',s=t=>'<tr class="sec"><td colspan="2">'+t+'</td></tr>',d=new Date(),ref='AL-'+d.toISOString().slice(0,10).replace(/-/g,'')+'-'+(S.nm?S.nm.replace(/\W/g,'').slice(0,3).toUpperCase():'XXX');
+return '<div class="sheet"><div class="hd"><div><b>Memorial Blueprint</b><br>Honoring Your Wishes. Preserving Family Love.</div><div style="text-align:right">Ref '+ref+'<br>'+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</div></div><table>'+
+s('In memory of')+r('Honoree',S.nm)+r('Core message',S.ms)+r('Tribute',S.st)+
+s('Package & investment')+r('Package',c.n)+r('Price',c.cost+' VND (locked for 24 months)')+
+s('Space & atmosphere')+r('Style',THEMES[S.theme])+r('Colour palette',PAL[S.pal].n)+r('Lighting',MOODS[S.mood].n)+r('Seating',S.seats+' rows')+
+s('Ceremony elements')+r('Central vessel',VESSELS[S.ves])+r('Flowers',S.fl+' arrangements · '+FT[S.fk]+' · '+(FCL.find(f=>f[0]===S.fc)||[0,''])[1])+r('Identity props',S.props.map(i=>PROPS[i]).join(', '))+r('Keepsake table',S.kp?S.keep.map(k=>(KEEP.find(q=>q[0]===k)||[0,k])[1]).join(', '):'Not included')+r('Media',PH.length+' photo(s)'+(vid?' · 1 video':''))+
+s('Family & wishes')+r('Trusted person',S.rp)+r('Wishes for family',S.wi)+r('Guestbook notes',S.notes.length?S.notes.length+': '+S.notes.join(' / '):'')+r('Personalization',pers()+'%')+
+'</table><div class="ft"><div id="qr"></div><div><i>Learn more about planning ahead, so your family never has to guess.</i><br>Scan the code or visit our demo website:<br><a href="https://afterlife-vn-demo.netlify.app/" target="_blank" rel="noopener"><b>afterlife-vn-demo.netlify.app</b></a></div></div></div>'}
+// Snapshot & summary modal
+$('#snap').onclick=()=>{renderer.render(scene,camera);const img=renderer.domElement.toDataURL('image/png');done('snap');
+const bp={package:PK[S.pk].n+' ('+PK[S.pk].cost+' VND, price locked for 24 months)',honoree:S.nm,trustedPerson:S.rp,wishes:S.wi,message:S.ms,tribute:S.st,style:THEMES[S.theme],palette:PAL[S.pal].n,lighting:MOODS[S.mood].n,vessel:VESSELS[S.ves],floralArrangements:S.fl,flowerType:FT[S.fk]+' ('+S.fc+')',photos:PH.length,video:!!vid,seatingRows:S.seats,identityProps:S.props.map(i=>PROPS[i]),keepsakeTable:S.kp,guestbook:S.notes,personalization:pers()+'%'};
+$('#card').innerHTML=`<h1>Your Wish Certificate</h1><div class="sub">Press and hold (or right-click) the image to save it.</div><img src="${img}" alt="Memorial snapshot">${S.pk>0?'<h2>Gratitude ceremony script</h2><p>'+esc('Thank you all for gathering to honor '+(S.nm||'our loved one')+'. '+(S.ms?'They lived by these words: “'+S.ms+'”. ':'')+'May every memory shared today bring us peace, and may we leave with gratitude for the love we were given.')+'</p>':''}<h2>Blueprint</h2>${bpHTML()}<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Technical data (JSON)</summary><textarea id="bp" readonly rows="8">${esc(JSON.stringify(bp,null,2))}</textarea></details><div class="chips" style="margin-top:8px"><button class="btn" id="cp">Copy blueprint</button><button class="btn pri" id="cl">Close</button></div>`;
+if(typeof QRCode!=='undefined')new QRCode($('#qr'),{text:'https://afterlife-vn-demo.netlify.app/',width:192,height:192,correctLevel:QRCode.CorrectLevel.M});
+$('#modal').classList.add('show');$('#cl').onclick=()=>$('#modal').classList.remove('show');$('#cp').onclick=()=>{$('#bp').select();try{navigator.clipboard.writeText($('#bp').value)}catch(e){}$('#cp').textContent='Copied'}};
+// ===== Loop =====
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+const clock=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
+if(walk)walkStep(dt);else if(stroll){st=(st+dt*.012)%1;camera.position.copy(path.getPoint(st));camera.lookAt(path.getPoint((st+.04)%1).setY(1.6).lerp(new THREE.Vector3(0,1.6,-3.5),.55))}
+else{const k=1-Math.pow(.001,dt);cam.th+=(goal.th-cam.th)*k;cam.ph+=(goal.ph-cam.ph)*k;cam.r+=(goal.r-cam.r)*k;cam.t.lerp(goal.t,k);
+camera.position.set(cam.t.x+cam.r*Math.sin(cam.ph)*Math.sin(cam.th),cam.t.y+cam.r*Math.cos(cam.ph),cam.t.z+cam.r*Math.sin(cam.ph)*Math.cos(cam.th));camera.lookAt(cam.t)}
+cl.forEach((l,i)=>l.intensity=(l.base||0)*(.85+.15*Math.sin(T*7+i*2)));
+for(let i=0;i<NP;i++){let y=pa[i*3+1]-dt*.3;if(y<0)y=7;pa[i*3+1]=y;pa[i*3]+=Math.sin(T+i)*dt*.2}pg.attributes.position.needsUpdate=true;filmTick(T);if(globe)globe.rotation.y+=dt*.4;cerTick(dt);
+renderer.render(scene,camera)})();
+cap();ui();mood();build();meter();
+</script></body></html>
